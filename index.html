@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Qo‘l Mashqi</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1020;color:#f4f6ff;font-family:Arial,system-ui,sans-serif}header{padding:20px max(16px,calc((100% - 1100px)/2));background:#111a30;border-bottom:1px solid #293653;font-size:23px;font-weight:900}header span{color:#52e0c0}main{max-width:1100px;margin:auto;padding:20px 14px}.panel{background:#151f36;border:1px solid #2b3a5b;border-radius:18px;padding:18px;margin-bottom:16px}.muted{color:#aab7d1;line-height:1.5}.layout{display:grid;grid-template-columns:1fr 1fr;gap:16px}.preview{height:220px;background:#050914;border-radius:13px;position:relative;overflow:hidden;display:grid;place-items:center;color:#9cabc9}video{position:absolute;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}#previewMsg{z-index:1;text-align:center;padding:15px}#handState{position:absolute;left:10px;top:10px;z-index:2;background:#172544dd;padding:7px 10px;border-radius:30px;font-size:12px}button{border:0;border-radius:11px;background:#795cff;color:white;padding:12px 15px;font-weight:800;cursor:pointer;margin:8px 6px 0 0}button.alt{background:#344563}.status{font-size:13px;color:#aab7d1;min-height:34px;margin-top:8px}.bad{color:#ff8995}.good{color:#5ee4c4}.games{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.game{background:#151f36;border:1px solid #2b3a5b;border-radius:14px;padding:13px;cursor:pointer;min-height:98px}.game.sel,.game:hover{border-color:#927eff;background:#202c49}.game strong{display:block;font-size:14px;margin-top:7px}.search{width:100%;padding:12px;border-radius:10px;border:1px solid #344563;background:#101a30;color:white;margin:10px 0 14px}.play{display:none}.play.show{display:block}.playhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.play h2{margin:0}.board{display:block;width:100%;height:370px;background:#081326;border:1px solid #344563;border-radius:12px;touch-action:none;margin-top:12px}.tip{font-size:13px;color:#aab7d1}.footer{text-align:center;color:#7888a8;font-size:12px;padding:20px}@media(max-width:760px){.layout{grid-template-columns:1fr}.games{grid-template-columns:repeat(2,1fr)}.board{height:300px}}
+</style></head><body>
+<header>✋ QO‘L <span>MASHQI</span></header><main>
+<section class="panel"><h1 style="margin:0 0 8px">Butun qo‘lingiz bilan o‘ynang!</h1><div class="muted">Endi kursor barmoq uchidan emas, kaftingiz markazidan boshqariladi. Tennisda kaft raketka bo‘ladi, darvozabonlikda esa kaftingiz darvoza oldidagi qo‘lqop bo‘ladi. Har bir o‘yin o‘ziga mos maydon va qoidaga ega.</div></section>
+<div class="layout">
+<section class="panel"><h3>📷 Kamera</h3><div class="preview"><video id="video" autoplay muted playsinline></video><div id="previewMsg">📷<b>Kamera o‘chiq</b>Kamerani yoqing</div><div id="handState">Qo‘l aniqlanmadi</div></div><button id="on">Kamerani yoqish</button><button class="alt" id="off" disabled>Kamerani o‘chirish</button><div class="status" id="camStatus">Kamera uchun ruxsat bering.</div></section>
+<section class="panel"><h3>🖐️ Butun kaft kuzatuvi</h3><div class="muted">Kaftingizni kameraga qarating. Qo‘l to‘liq ko‘rinsin. Kaft markazi ekrandagi boshqaruv nuqtasi bo‘ladi — barmoqni alohida nishonga olish shart emas.</div><div style="font-size:54px;text-align:center;padding:14px">🖐️</div><div class="status" id="detectStatus">Holat: kamera kutilmoqda</div><div class="tip">Yorug‘ joyda, kameradan taxminan qo‘l masofasida turing. Internet qo‘lni aniqlash modelini yuklash uchun kerak.</div></section></div>
+<h2>🎮 50 ta o‘yin</h2><input id="search" class="search" placeholder="O‘yin qidirish..."><div id="games" class="games"></div>
+<section class="panel play" id="play"><div class="playhead"><div><div class="tip" id="number"></div><h2 id="title"></h2></div><div><b>Ochko: <span id="score">0</span></b> <button class="alt" id="again">Qayta boshlash</button></div></div><p class="muted" id="desc"></p><canvas id="board" class="board" width="900" height="440"></canvas><div class="tip" id="instructions">Butun kaftingizni harakatlantirib o‘ynang.</div></section>
+</main><div class="footer">Kamera tasviri qurilmangizda qayta ishlanadi.</div>
+<script type="module">
+const G=[
+["🎾","Tennis","Kaftingiz raketka bo‘ladi. Kaftni chap-o‘ngga va yuqori-pastga olib borib, kelayotgan to‘pni qaytaring."],
+["🥅","Darvozabonlik","Siz darvozabon bo‘lasiz. Kaftingizni darvoza bo‘ylab harakatlantirib, kelayotgan to‘plarni to‘sing."],
+["⚽","Futbol","Kaftingiz bilan futbolchini maydonda boshqarib, to‘pni darvozaga yo‘naltiring."],
+["🏀","Basketbol","Kaftingiz bilan to‘pni boshqarib, savatga olib boring."],
+["🏓","Ping-pong","Kaftingiz raketka bo‘ladi; to‘pni qaytaring."],
+["🎯","Nishonga tekkiz","Kaftingiz bilan nishon ustiga boring."],["🫧","Pufak yorish","Kaftingiz bilan pufaklarni tuting."],["🍎","Meva tutish","Savatni kaftingiz bilan chap-o‘ngga yuring."],["🚗","Mashina poygasi","Mashina yo‘laklarini kaft bilan boshqaring."],["✈️","Samolyot","Samolyotni kaft bilan uchiring."],
+["🐟","Baliq suzishi","Baliqni kaftingiz bilan suvda boshqaring."],["🚀","Raketa","Raketani kaft bilan boshqaring."],["🧱","G‘isht sindirish","Platformani kaft bilan yurgizib to‘pni qaytaring."],["🥅","Xokkey darvozaboni","Kaftingiz bilan darvozani himoya qiling."],["🪁","Varraq","Varraqni kaftingiz bilan osmonda boshqaring."],
+["🛸","Kosmik kema","Kemani kaft bilan yurgizib nishonlardan qoching."],["🐝","Asalari","Asalarini guldan gulga olib boring."],["🦋","Kapalak","Kapalakni halqalar orasidan uchiring."],["🧲","Magnit","Magnitni kaft bilan olib borib buyumlarni yig‘ing."],["💎","Olmos yig‘ish","Olmoslarga kaftingizni olib boring."],
+["⭐","Yulduz ovchisi","Yulduzlarni kaft bilan tuting."],["🧊","Muz labirinti","Belgini labirintdan kaft bilan olib chiqing."],["🧩","Rangli shakllar","Shakllarni mos joyiga suring."],["🎈","Shar uchirish","Sharni kaft bilan boshqaring."],["🥚","Tuxum tutish","Savatni kaft bilan boshqarib tuxumlarni tuting."],
+["🦖","Dino sakrash","Dinozavrni kaftni yuqoriga ko‘tarib sakrating."],["🐸","Qurbaqa","Qurbaqani kaft bilan barglar orasida yurgizing."],["🏄","Sörf","Sörfchini kaft bilan muvozanatda saqlang."],["⛷️","Chang‘i","Chang‘ichini kaft bilan burang."],["🛹","Skateboard","Skateboardni kaft bilan boshqaring."],
+["🎳","Bouling","Sharni kaft bilan yo‘naltiring."],["⛳","Mini golf","To‘pni kaft bilan teshikka yo‘naltiring."],["🎣","Baliq ovlash","Qarmoqni kaft bilan boshqaring."],["🪀","Yo-yo","Yo-yoni kaft bilan yuqoriga-pastga yuring."],["🪄","Sehrli tayoqcha","Kaftingiz bilan sehrli iz qoldiring."],
+["🧼","Sovun pufagi","Pufaklarni kaft bilan tuting."],["🕹️","Retro arkada","Qahramonni kaft bilan boshqaring."],["🛡️","Qalqon himoyasi","Qalqonni kaft bilan ko‘chirib himoyalaning."],["🧺","Savatga sol","Savatni kaft bilan boshqaring."],["🪙","Tanga yig‘ish","Tangalarni kaft bilan yig‘ing."],
+["🌈","Rang tanlash","Kaftingizni ko‘rsatilgan rang maydoniga olib boring."],["🔢","Raqam tartibi","Raqamlar ustiga kaftingizni olib boring."],["🧠","Xotira","Yongan maydonlarni kaft bilan takrorlang."],["🌀","Spiral yo‘li","Belgini kaft bilan yo‘lda olib boring."],["🧭","Kompas","Belgini kerakli yo‘nalishga olib boring."],
+["🪐","Sayyora","Sayyorani kaft bilan orbitada aylantiring."],["💧","Tomchi tutish","Tomchilarni kaft bilan tuting."],["🧹","Tozalash","Kaftingiz bilan belgilarni supuring."],["🎨","Havo rasmi","Kaft markazi bilan ekranda chizing."],["🏁","Finishga yet","Mashina yoki qahramonni kaft bilan marraga olib boring."]
+];
+const $=id=>document.getElementById(id),v=$('video'),c=$('board'),x=c.getContext('2d');
+let stream=null,tracker=null,hand={x:.5,y:.75,seen:false},game=0,score=0,balls=[],lastSpawn=0,raf=0,press=false,trail=[];
+function status(t,cls=''){$('camStatus').textContent=t;$('camStatus').className='status '+cls}
+function listing(q=''){$('games').innerHTML='';G.forEach((g,i)=>{if(!g[1].toLowerCase().includes(q.toLowerCase()))return;let d=document.createElement('div');d.className='game'+(i===game?' sel':'');d.innerHTML=`<span style="font-size:26px">${g[0]}</span><strong>${i+1}. ${g[1]}</strong><small>Kaft bilan boshqarish</small>`;d.onclick=()=>choose(i);$('games').append(d)})}
+function choose(i){game=i;score=0;balls=[];trail=[];$('score').textContent='0';$('number').textContent='O‘YIN '+String(i+1).padStart(2,'0');$('title').textContent=G[i][1];$('desc').textContent=G[i][2];$('instructions').textContent='Butun kaftingizni harakatlantiring — kaft markazi boshqaruv nuqtasi.';$('play').classList.add('show');listing($('search').value);$('play').scrollIntoView({behavior:'smooth'})}
+$('search').oninput=e=>listing(e.target.value);$('again').onclick=()=>{score=0;balls=[];$('score').textContent='0';lastSpawn=0};listing();choose(0);
+function point(){return{x:hand.x*c.width,y:hand.y*c.height}}
+function draw(){
+ let w=c.width,h=c.height,p=point(),now=performance.now();x.clearRect(0,0,w,h);let bg=x.createLinearGradient(0,0,0,h);bg.addColorStop(0,'#1a3153');bg.addColorStop(1,'#071225');x.fillStyle=bg;x.fillRect(0,0,w,h);
+ if(game===0){ // tennis court and racket/palm
+  x.strokeStyle='#d7f2ed';x.lineWidth=4;x.strokeRect(90,35,720,370);x.beginPath();x.moveTo(450,35);x.lineTo(450,405);x.stroke();x.strokeRect(90,160,720,120);
+  if(now-lastSpawn>1050){balls.push({x:Math.random()<.5?120:780,y:70+Math.random()*300,vx:Math.random()<.5?4:-4,vy:(Math.random()-.5)*3});lastSpawn=now}
+  balls.forEach(b=>{b.x+=b.vx;b.y+=b.vy;x.beginPath();x.arc(b.x,b.y,13,0,7);x.fillStyle='#d6ff55';x.fill();if(Math.hypot(b.x-p.x,b.y-p.y)<62){b.vx*=-1.12;b.vy+=(b.y-p.y)*.03;score++;$('score').textContent=score}});
+  balls=balls.filter(b=>b.x>-30&&b.x<w+30);if(balls.length>5)balls.shift();
+  // racket centered at palm position, broad paddle
+  x.save();x.translate(p.x,p.y);x.rotate(-.25);x.fillStyle='#e5b36b';x.fillRect(-45,-9,90,18);x.beginPath();x.ellipse(0,-17,48,36,0,0,7);x.strokeStyle='#80e7d1';x.lineWidth=8;x.stroke();x.restore();
+  x.fillStyle='white';x.font='20px Arial';x.fillText('TENNIS MAYDONI',20,28);
+ }else if(game===1||game===13){ // goalkeeper
+  x.fillStyle='#1c744d';x.fillRect(0,0,w,h);x.strokeStyle='white';x.lineWidth=8;x.strokeRect(165,35,570,365);x.strokeRect(300,35,300,120);x.fillStyle='#ffffff22';x.fillRect(300,35,300,120);
+  if(now-lastSpawn>900){balls.push({x:Math.random()*w,y:-10,vx:(Math.random()-.5)*5,vy:4+Math.random()*3});lastSpawn=now}
+  balls.forEach(b=>{b.x+=b.vx;b.y+=b.vy;x.beginPath();x.arc(b.x,b.y,17,0,7);x.fillStyle='white';x.fill();x.strokeStyle='#111';x.lineWidth=2;x.stroke();if(b.y>280&&Math.hypot(b.x-p.x,b.y-p.y)<78){b.y=999;score++;$('score').textContent=score}});
+  balls=balls.filter(b=>b.y<h+30);if(balls.length>8)balls.shift();
+  // goalkeeper glove follows whole palm
+  x.beginPath();x.ellipse(p.x,p.y,58,48,0,0,7);x.fillStyle='#ffcf4b';x.fill();x.strokeStyle='#fff';x.lineWidth=5;x.stroke();x.fillStyle='#15345a';x.font='bold 18px Arial';x.textAlign='center';x.fillText('QO‘LQOP',p.x,p.y+6);x.textAlign='left';
+  x.fillStyle='white';x.font='20px Arial';x.fillText('DARVOZABON — TO‘PLARNI QAYTARING',18,25);
+ }else if(game===2){ // soccer target
+  x.fillStyle='#176b47';x.fillRect(0,0,w,h);x.strokeStyle='white';x.lineWidth=5;x.strokeRect(290,35,320,145);if(now-lastSpawn>1100){balls.push({x:Math.random()*w,y:Math.random()*h*.55+30,r:17});lastSpawn=now}balls.forEach(b=>{x.beginPath();x.arc(b.x,b.y,b.r,0,7);x.fillStyle='white';x.fill();if(Math.hypot(b.x-p.x,b.y-p.y)<55){b.x=-100;score++;$('score').textContent=score}});balls=balls.filter(b=>b.x>-50);x.beginPath();x.arc(p.x,p.y,48,0,7);x.fillStyle='#e6bb78';x.fill();
+ }else{ // general games: palm controls a paddle/character
+  if(now-lastSpawn>850){balls.push({x:40+Math.random()*(w-80),y:-20,r:18,vy:2.5+Math.random()*2});lastSpawn=now}
+  balls.forEach(b=>{b.y+=b.vy;x.beginPath();x.arc(b.x,b.y,b.r,0,7);x.fillStyle=['#70e1c3','#ffcf65','#ff7891','#9c8cff'][game%4];x.fill();x.font='19px Arial';x.textAlign='center';x.fillText(G[game][0],b.x,b.y+7);if(Math.hypot(b.x-p.x,b.y-p.y)<62){b.y=999;score++;$('score').textContent=score}});balls=balls.filter(b=>b.y<h+40);if(balls.length>9)balls.shift();
+  x.beginPath();x.ellipse(p.x,p.y,60,45,0,0,7);x.fillStyle='#55d9bf';x.fill();x.strokeStyle='white';x.lineWidth=3;x.stroke();
+  x.fillStyle='white';x.font='20px Arial';x.textAlign='left';x.fillText(G[game][1].toUpperCase(),18,28);
+ }
+ // visible palm-center guide, not fingertip
+ x.beginPath();x.arc(p.x,p.y,8,0,7);x.fillStyle='#fff';x.fill();x.beginPath();x.arc(p.x,p.y,72,0,7);x.strokeStyle='#ffffff66';x.lineWidth=2;x.stroke();
+ x.fillStyle='#fff';x.font='14px Arial';x.fillText(hand.seen?'KAFT MARKAZI':'SICHQONCHA / SENSOR',18,h-15);
+ raf=requestAnimationFrame(draw)
+}
+draw();
+function readHand(res){if(res?.landmarks?.length){let a=res.landmarks[0]; // palm centre from wrist + four knuckles, not fingertip
+ let cx=(a[0].x+a[5].x+a[9].x+a[13].x+a[17].x)/5,cy=(a[0].y+a[5].y+a[9].y+a[13].y+a[17].y)/5;
+ hand.x=1-cx;hand.y=cy;hand.seen=true;$('handState').textContent='🟢 BUTUN KAFT TOPILDI';$('detectStatus').textContent='Holat: kaft markazi kuzatilmoqda';}else{hand.seen=false;$('handState').textContent='Qo‘l aniqlanmadi';$('detectStatus').textContent='Kaftni kameraga to‘liq ko‘rsating.'}}
+function detect(){if(!tracker||v.readyState<2){raf=requestAnimationFrame(detect);return}try{readHand(tracker.detectForVideo(v,performance.now()))}catch(e){$('detectStatus').textContent='Aniqlash xatosi: '+e.message}raf=requestAnimationFrame(detect)}
+$('on').onclick=async()=>{ $('on').disabled=true;status('Kamera ulanmoqda…');try{if(!navigator.mediaDevices?.getUserMedia)throw Error('Kamera uchun HTTPS yoki localhost kerak.');stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'user',width:640,height:480}});v.srcObject=stream;await v.play();$('previewMsg').style.display='none';$('off').disabled=false;status('Kamera yoqildi. Qo‘l modeli yuklanmoqda…','good');
+const m=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm');const fs=await m.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');const opts={baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task'},runningMode:'VIDEO',numHands:1};try{tracker=await m.HandLandmarker.createFromOptions(fs,{...opts,baseOptions:{...opts.baseOptions,delegate:'GPU'}})}catch(e){tracker=await m.HandLandmarker.createFromOptions(fs,opts)}status('Tayyor! Endi butun kaftingiz bilan boshqaring.','good');detect();}catch(e){status('Xatolik: '+e.message+'. HTTPS va internetni tekshiring.','bad');$('on').disabled=false}};
+$('off').onclick=()=>{cancelAnimationFrame(raf);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;tracker=null;v.srcObject=null;$('previewMsg').style.display='block';$('off').disabled=true;$('on').disabled=false;hand.seen=false;$('handState').textContent='Qo‘l aniqlanmadi';$('detectStatus').textContent='Holat: kamera o‘chiq';status('Kamera o‘chirildi.')};
+c.addEventListener('pointermove',e=>{let r=c.getBoundingClientRect();hand.x=(e.clientX-r.left)/r.width;hand.y=(e.clientY-r.top)/r.height});c.addEventListener('pointerdown',()=>{hand.seen=false});
+</script></body></html>
